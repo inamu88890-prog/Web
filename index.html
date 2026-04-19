@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChromeClone - Fast & Secure</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 30px;
+            background: rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 6px;
+            margin-right: auto;
+        }
+
+        .window-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close-btn { background: #ff5f57; }
+        .minimize-btn { background: #ffbd2e; }
+        .maximize-btn { background: #28ca42; }
+
+        .window-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .menu-btn {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        /* Address Bar */
+        .address-bar-container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .address-bar {
+            height: 40px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(20px);
+            position: relative;
+        }
+
+        .nav-icon {
+            color: #5f6368;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .url-input {
+            flex: 1;
+            border: none;
+            background: none;
+            font-size: 14px;
+            color: #202124;
+            outline: none;
+            padding: 4px 0;
+        }
+
+        .url-input::placeholder {
+            color: #9aa0a6;
+        }
+
+        .address-icons {
+            display: flex;
+            gap: 8px;
+            color: #5f6368;
+        }
+
+        .address-icon {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .address-icon:hover {
+            opacity: 1;
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            height: 48px;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 4px;
+            overflow-x: auto;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .new-tab-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: rgba(95,99,104,0.2);
+            border: none;
+            color: #5f6368;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .new-tab-btn:hover {
+            background: rgba(95,99,104,0.3);
+        }
+
+        .tab {
+            height: 36px;
+            min-width: 180px;
+            max-width: 240px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .tab:hover {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab.active {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .tab-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .tab-title {
+            flex: 1;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #202124;
+        }
+
+        .tab-close {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(95,99,104,0.3);
+            border: none;
+            color: #5f6368;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .tab:hover .tab-close,
+        .tab.active .tab-close {
+            opacity: 1;
+        }
+
+        .tab-close:hover {
+            background: #ff5f57;
+            color: white;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: white;
+        }
+
+        .tab-content {
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* New Tab Page */
+        .new-tab-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .chrome-logo {
+            font-size: 72px;
+            margin-bottom: 24px;
+            background: linear-gradient(45deg, #4285f4, #ea4335, #fbbc05, #34a853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            height: 48px;
+            border: none;
+            border-radius: 24px;
+            padding: 0 20px;
+            font-size: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            outline: none;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .quick-link {
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #202124;
+            font-size: 14px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .quick-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .quick-link i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* Website Pages */
+        .website-page {
+            padding: 20px;
+        }
+
+        .website-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .website-title {
+            font-size: 24px;
+            font-weight: 500;
+            color: #202124;
+        }
+
+        .bookmark-btn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tab-bar {
+                padding: 0 12px;
+            }
+            
+            .tab {
+                min-width: 140px;
+                max-width: 200px;
+            }
+            
+            .address-bar-container {
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="window-controls">
+            <div class="window-btn close-btn"></div>
+            <div class="window-btn minimize-btn"></div>
+            <div class="window-btn maximize-btn"></div>
+        </div>
+        <i class="fas fa-ellipsis-v menu-btn"></i>
+    </div>
+
+    <!-- Address Bar -->
+    <div class="address-bar-container">
+        <div class="address-bar">
+            <i class="fas fa-home nav-icon"></i>
+            <input type="text" class="url-input" placeholder="Search Google or enter web address" id="urlInput">
+            <div class="address-icons">
+                <i class="fas fa-star address-icon" title="Bookmark"></i>
+                <i class="fas fa-share address-icon" title="Share"></i>
+                <i class="fas fa-ellipsis-v address-icon" title="More"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+        <button class="new-tab-btn" onclick="createNewTab()">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="tab active" data-tab="newtab">
+            <div class="tab-icon" style="background: linear-gradient(45deg, #4285f4, #34a853);"></div>
+            <div class="tab-title">New Tab</div>
+            <button class="tab-close" onclick="closeTab(this)">&times;</button>
+        </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area">
+        <!-- New Tab Page -->
+        <div id="newtab" class="tab-content active">
+            <div class="new-tab-page">
+                <div class="chrome-logo">ChromeClone</div>
+                <input type="text" class="search-box" placeholder="Search or type web address" onkeypress="handleSearch(event)">
+                <div class="quick-links">
+                    <a href="#" class="quick-link" onclick="navigateTo('youtube')">
+                        <i class="fab fa-youtube"></i>
+                        <div>YouTube</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="navigateTo('gmail')">
+                        <i class="fas fa-envelope"></i>
+                        <div>Gmail</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="navigateTo('drive')">
+                        <i class="fas fa-cloud"></i>
+                        <div>Drive</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="navigateTo('maps')">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>Maps</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="navigateTo('github')">
+                        <i class="fab fa-github"></i>
+                        <div>GitHub</div>
+                    </a>
+                    <a href="#" class="quick-link" onclick="navigateTo('stackoverflow')">
+                        <i class="fab fa-stack-overflow"></i>
+                        <div>Stack Overflow</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- YouTube Page -->
+        <div id="youtube" class="tab-content">
+            <div class="website-page">
+                <div class="website-header">
+                    <div class="website-title">YouTube</div>
+                    <button class="bookmark-btn">Bookmark</button>
+                </div>
+                <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
+                        width="100%" height="600" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- Gmail Page -->
+        <div id="gmail" class="tab-content">
+            <div class="website-page">
+                <div class="website-header">
+                    <div class="website-title">Gmail</div>
+                    <button class="bookmark-btn">Bookmark</button>
+                </div>
+                <iframe src="https://mail.google.com/mail/u/0/#inbox" 
+                        width="100%" height="600" frameborder="0"></iframe>
+            </div>
+        </div>
+
+        <!-- Other Pages -->
+        <div id="drive" class="tab-content">
+            <div class="website-page">
+                <div class="website-header">
+                    <div class="website-title">Google Drive</div>
+                    <button class="bookmark-btn">Bookmark</button>
+                </div>
+                <div style="height: 600px; background: #f1f3f4; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #5f6368;">
+                    Google Drive Interface
+                </div>
+            </div>
+        </div>
+
+        <div id="maps" class="tab-content">
+            <div class="website-page">
+                <div class="website-header">
+                    <div class="website-title">Google Maps</div>
+                    <button class="bookmark-btn">Bookmark</button>
+                </div>
+                <div style="height: 600px; background: #1a73e8; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white;">
+                    🗺️ Google Maps
+                </div>
+            </div>
+        </div>
+
+        <div id="github" class="tab-content">
+            <div class="website-page">
+                <div class="website-header">
+                    <div class="website-title">GitHub</div>
+                    <button class="bookmark-btn">Bookmark</button>
+                </div>
+                <iframe src="https://github.com" width="100%" height="600" frameborder="0"></iframe>
+            </div>
+        </div>
+
+        <div id="stackoverflow" class="tab-content">
+            <div class="website-page">
+                <div class="website-header">
+                    <div class="website-title">Stack Overflow</div>
+                    <button class="bookmark-btn">Bookmark</button>
+                </div>
+                <iframe src="https://stackoverflow.com" width="100%" height="600" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tabCounter = 1;
+
+        function createNewTab() {
+            tabCounter++;
+            const tabId = `tab${tabCounter}`;
+            
+            // Create tab
+            const tabBar = document.querySelector('.tab-bar');
+            const newTab = document.createElement('div');
+            newTab.className = 'tab active';
+            newTab.dataset.tab = tabId;
+            newTab.innerHTML = `
+                <div class="tab-icon" style="background: #4285f4;"></div>
+                <div class="tab-title">New Tab ${tabCounter}</div>
+                <button class="tab-close" onclick="closeTab(this)">&times;</button>
+            `;
+            newTab.onclick = (e) => switchTab(tabId, newTab);
+            
+            // Insert before new tab button
+            tabBar.insertBefore(newTab, tabBar.lastElementChild);
+            
+            // Create content
+            const contentArea = document.querySelector('.content-area');
+            const newContent = document.createElement('div');
+            newContent.id = tabId;
+            newContent.className = 'tab-content active';
+            newContent.innerHTML = `
+                <div class="website-page">
+                    <div class="website-header">
+                        <div class="website-title">New Page ${tabCounter}</div>
+                        <button class="bookmark-btn">Bookmark</button>
+                    </div>
+                    <div style="height: 600px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; border-radius: 12px;">
+                        Welcome to Tab ${tabCounter}!
+                    </div>
+                </div>
+            `;
+            contentArea.appendChild(newContent);
+            
+            updateUrlInput(`New Tab ${tabCounter}`);
+        }
+
+        function closeTab(closeBtn) {
+            const tab = closeBtn.closest('.tab');
+            const tabId = tab.dataset.tab;
+            
+            // Switch to another tab if closing active tab
+            if (tab.classList.contains('active')) {
+                const otherTabs = document.querySelectorAll('.tab:not([data-tab="' + tabId + '"])');
+                if (otherTabs.length > 0) {
+                    switchTab(otherTabs[0].dataset.tab, otherTabs[0]);
+                }
+            }
+            
+            // Remove tab and content
+            tab.remove();
+            document.getElementById(tabId)?.remove();
+        }
+
+        function switchTab(tabId, tabElement) {
+            // Update tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tabElement.classList.add('active');
+            
+            // Update content
